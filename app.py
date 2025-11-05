@@ -191,7 +191,6 @@ if len(TOOLS) < 3:
         <div style="margin-top: 30px; padding: 20px; text-align: center; border: 1px dashed #330033; border-radius: 10px;">
             <p style='color: #8888AA;'>
             ✨ **More Tools Coming Soon!** ✨ <br>
-            The layout is ready to seamlessly accommodate new utilities.
             </p>
         </div>
         """,
