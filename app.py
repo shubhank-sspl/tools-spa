@@ -46,6 +46,11 @@ st.markdown("""
         margin-bottom: 20px;
         border: 1px solid #330033; /* Subtle border */
         transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        /* Ensure cards have a minimum height to align better */
+        min-height: 280px; 
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
     /* Hover effect for animation */
@@ -54,20 +59,25 @@ st.markdown("""
         box-shadow: 0 8px 25px rgba(255, 0, 255, 0.4); /* Glow on hover */
     }
 
-    /* Button Styling */
-    .stButton>button {
+    /* --- UI FIX: Replaced stButton CSS with a Link-Button Style --- */
+    .tool-link-button {
+        display: inline-block;
+        text-align: center;
+        margin-top: 15px; /* Add space above the button */
         background-color: #00FFFF; /* Cyan background */
-        color: #0A0A10; /* Dark text */
+        color: #0A0A10 !important; /* Dark text (important to override link default) */
         font-weight: bold;
         border-radius: 5px;
         border: none;
         padding: 10px 20px;
         transition: background-color 0.3s;
+        text-decoration: none; /* Remove underline from link */
     }
 
-    .stButton>button:hover {
+    .tool-link-button:hover {
         background-color: #66FFFF; /* Lighter Cyan on hover */
-        color: #0A0A10;
+        color: #0A0A10 !important;
+        text-decoration: none;
     }
     
     /* Tags Styling */
@@ -81,6 +91,12 @@ st.markdown("""
         margin-right: 5px;
         margin-top: 5px;
     }
+    
+    /* Ensure the tag-container doesn't add extra space if empty */
+    .tag-container {
+        min-height: 20px;
+        margin-top: 10px;
+    }
 
 </style>
 """, unsafe_allow_html=True)
@@ -92,18 +108,17 @@ TOOLS = [
     {
         "name": "SMTP Tester",
         "icon": "📧",
-        "description": "A simple, powerful, single-page web application built with Streamlit and Python's smtplib library to test your SMTP server settings, authentication, and encryption protocols (SSL/TLS, STARTTLS).",
+        "description": "A simple, powerful web app to test your SMTP server settings, authentication, and encryption protocols (SSL/TLS, STARTTLS).",
         "url": "https://sspl-smtp-tester.streamlit.app/",
         "tags": ["Utility", "Tester", "SMTP", "Python"]
     },
-    # Future Tool 2 Placeholder
-    # {
-    #     "name": "Tool Name 2",
-    #     "icon": "🤖",
-    #     "description": "Description of Tool 2...",
-    #     "url": "https://link-to-tool-2.com/",
-    #     "tags": ["AI", "Data", "Analysis"]
-    # },
+    {
+        "name": "Guided Mail Merge Sender",
+        "icon": "📨",
+        "description": "A 5-step guided tool for sending bulk personalized emails. Supports CSV upload, custom variable mapping, HTML templates, and SMTP testing.",
+        "url": "https://tools-spa-mail-merge.streamlit.app/",
+        "tags": ["Utility", "Email", "Mail Merge", "Streamlit"]
+    },
     # Future Tool 3 Placeholder
     # {
     #     "name": "Tool Name 3",
@@ -119,9 +134,12 @@ TOOLS = [
 def create_tool_card(tool):
     """Generates the Streamlit elements for a single tool card."""
     
-    # Use a custom HTML container for the hover effect
+    # Use a custom HTML container for the hover effect and layout
     st.markdown(f'<div class="tool-card">', unsafe_allow_html=True)
-
+    
+    # --- Card Top Section (Info) ---
+    st.markdown("<div>", unsafe_allow_html=True) # Flex container for content
+    
     # Title and Icon
     st.markdown(f"### {tool['icon']} {tool['name']}")
     
@@ -130,25 +148,15 @@ def create_tool_card(tool):
     
     # Tags
     tag_html = "".join([f'<span class="tag">{tag}</span>' for tag in tool['tags']])
-    st.markdown(tag_html, unsafe_allow_html=True)
+    st.markdown(f'<div class="tag-container">{tag_html}</div>', unsafe_allow_html=True)
+    
+    st.markdown("</div>", unsafe_allow_html=True) # Close content container
 
-    st.markdown("<br>", unsafe_allow_html=True) # Spacer
-
-    # Redirect Button
-    # Streamlit buttons are best used with st.button() for interaction
-    if st.button(f"Launch {tool['name']}", key=f"btn_{tool['name']}"):
-        st.toast(f"Redirecting to {tool['name']}...", icon='🚀')
-        time.sleep(0.5) # Slight pause for the toast to show
-        # JavaScript redirection requires markdown link or component, 
-        # but for simple deployment, we'll use a standard markdown link inside the button logic
-        st.markdown(f'<meta http-equiv="refresh" content="0; url={tool["url"]}">', unsafe_allow_html=True)
-        # Note: Streamlit buttons are designed for internal app state changes. 
-        # For a true external redirect, a direct HTML/markdown link is often cleaner for tool links.
-        # We will use a link styled like a button below the description for simplicity and reliability.
-        pass
-
-    # The more reliable way to link out without a full page refresh and Python logic:
-    st.markdown(f'[**Go to Tool**]({tool["url"]})', unsafe_allow_html=True)
+    # --- Card Bottom Section (Button) ---
+    # --- UI FIX: Replaced st.button with a styled HTML <a> link ---
+    # This opens in a new tab (target="_blank") and is more reliable.
+    button_html = f'<a href="{tool["url"]}" target="_blank" class="tool-link-button">Launch Tool 🚀</a>'
+    st.markdown(button_html, unsafe_allow_html=True)
     
     st.markdown(f'</div>', unsafe_allow_html=True) # Close the custom HTML container
 
@@ -175,7 +183,6 @@ st.markdown("---")
 st.markdown("<h2>🛠️ My Created Tools</h2>", unsafe_allow_html=True)
 
 # Use columns for a grid layout, which is better for multiple tools
-# Since you have 1 tool now, it will take the full space, but this scales easily
 col1, col2, col3 = st.columns(3)
 
 # Iterate through the data and place cards into columns
@@ -185,17 +192,20 @@ for i, tool in enumerate(TOOLS):
         create_tool_card(tool)
 
 # Placeholder for future tools to demonstrate scalability
-if len(TOOLS) < 3:
-    st.markdown(
-        """
-        <div style="margin-top: 30px; padding: 20px; text-align: center; border: 1px dashed #330033; border-radius: 10px;">
-            <p style='color: #8888AA;'>
-            ✨ **More Tools Coming Soon!** ✨ <br>
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+# This logic will now only show the "Coming Soon" card if a column is empty
+has_empty_column = len(TOOLS) < 3
+if has_empty_column:
+    with columns[len(TOOLS)]: # Place in the next available column
+        st.markdown(
+            """
+            <div style="margin-top: 30px; padding: 20px; text-align: center; border: 1px dashed #330033; border-radius: 10px; height: 280px; display: flex; align-items: center; justify-content: center;">
+                <p style='color: #8888AA;'>
+                ✨ **More Tools Coming Soon!** ✨ <br>
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
 st.markdown("---")
 
